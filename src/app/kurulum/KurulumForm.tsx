@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { AlertCircle, Building2, ShieldCheck } from "lucide-react";
+import PasswordInput from "@/components/PasswordInput";
 import { kurulumuTamamla, type KurulumState } from "./actions";
 import { ERP_BTN_PRIMARY, ERP_CARD_PAD_LG, ERP_FIELD, ERP_HEADING, ERP_MUTED } from "@/lib/ui-classes";
 
@@ -26,7 +27,11 @@ function Alan({
     <label className={`block text-sm font-medium ${ERP_HEADING}`}>
       {etiket}
       {zorunlu && <span className="text-rose-500"> *</span>}
-      <input name={ad} type={tip} required={zorunlu} autoComplete={otomatik} className={`mt-1 ${ERP_FIELD}`} />
+      {tip === "password" ? (
+        <PasswordInput name={ad} required={zorunlu} autoComplete={otomatik} className={ERP_FIELD} />
+      ) : (
+        <input name={ad} type={tip} required={zorunlu} autoComplete={otomatik} className={`mt-1 ${ERP_FIELD}`} />
+      )}
       {ipucu && <span className={`mt-1 block text-xs font-normal ${ERP_MUTED}`}>{ipucu}</span>}
     </label>
   );

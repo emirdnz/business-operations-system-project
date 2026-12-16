@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { KeyRound } from "lucide-react";
 import Modal from "@/components/Modal";
+import PasswordInput from "@/components/PasswordInput";
 import { useToast } from "@/components/ToastProvider";
 import { changeOwnPassword, type PasswordChangeState } from "@/app/giris/actions";
 import { ERP_BTN_PRIMARY, ERP_BTN_SECONDARY, ERP_FIELD } from "@/lib/ui-classes";
@@ -46,15 +47,15 @@ export default function ChangePasswordButton({ title }: { title: string }) {
         <form key={formKey} action={formAction} className="space-y-4">
           <label className="block text-xs font-medium text-slate-500 dark:text-zinc-400">
             Mevcut şifre
-            <input name="currentPassword" type="password" autoComplete="current-password" required className={`mt-1 ${ERP_FIELD}`} />
+            <PasswordInput name="currentPassword" autoComplete="current-password" required className={ERP_FIELD} />
           </label>
           <label className="block text-xs font-medium text-slate-500 dark:text-zinc-400">
             Yeni şifre (en az 6 karakter)
-            <input name="newPassword" type="password" autoComplete="new-password" minLength={6} required className={`mt-1 ${ERP_FIELD}`} />
+            <PasswordInput name="newPassword" autoComplete="new-password" minLength={6} required className={ERP_FIELD} />
           </label>
           <label className="block text-xs font-medium text-slate-500 dark:text-zinc-400">
             Yeni şifre (tekrar)
-            <input name="newPasswordRepeat" type="password" autoComplete="new-password" minLength={6} required className={`mt-1 ${ERP_FIELD}`} />
+            <PasswordInput name="newPasswordRepeat" autoComplete="new-password" minLength={6} required className={ERP_FIELD} />
           </label>
           {state.error && !pending && (
             <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">

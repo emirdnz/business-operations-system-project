@@ -547,6 +547,10 @@ main button.rounded-xl:active:not(:disabled) {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+.erp-field::-ms-reveal {
+  display: none;
+}
+
 .erp-field::placeholder {
   color: var(--color-text-placeholder);
   opacity: 1;

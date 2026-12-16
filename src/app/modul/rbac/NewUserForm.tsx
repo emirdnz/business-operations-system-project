@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useModalState } from "@/hooks/useModalState";
 import { Plus } from "lucide-react";
 import Modal from "@/components/Modal";
+import PasswordInput from "@/components/PasswordInput";
 import { ROLES } from "@/lib/constants";
 import { createUser } from "./actions";
 
@@ -62,7 +63,7 @@ export default function NewUserForm() {
         </label>
         <label className="text-xs font-medium text-slate-500">
           Şifre * (min 6)
-          <input name="password" type="password" required className={`mt-1 ${inputCls}`} />
+          <PasswordInput name="password" required autoComplete="new-password" className={inputCls} />
         </label>
 
         {error && (

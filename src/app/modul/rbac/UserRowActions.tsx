@@ -5,6 +5,7 @@ import { KeyRound, Trash2 } from "lucide-react";
 import { ROLES } from "@/lib/constants";
 import { ERP_FIELD_SM } from "@/lib/ui-classes";
 import Modal from "@/components/Modal";
+import PasswordInput from "@/components/PasswordInput";
 import { useToast } from "@/components/ToastProvider";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { updateUserRole, resetUserPassword, softDeleteUser } from "./actions";
@@ -140,14 +141,13 @@ export default function UserRowActions({
           </p>
           <label className="text-xs font-medium text-slate-500 dark:text-zinc-400">
             Yeni şifre
-            <input
+            <PasswordInput
               name="password"
-              type="text"
               required
               minLength={6}
               autoComplete="new-password"
               placeholder="En az 6 karakter"
-              className={`mt-1 ${ERP_FIELD_SM}`}
+              className={ERP_FIELD_SM}
             />
           </label>
           {hata && (
