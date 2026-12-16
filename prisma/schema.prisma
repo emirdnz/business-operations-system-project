@@ -1,0 +1,1527 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  YONETIM
+  MUHASEBE
+  URETIM_SEFI
+  OPERATOR
+  DEPO
+  SATIS
+  PORTAL
+  IZLEYICI
+}
+
+enum OrderStatus {
+  ALINDI
+  URETIMDE
+  KALITE
+  FATURA_BEKLIYOR
+  SEVK_BEKLIYOR
+  KISMI_TESLIM
+  TAMAMLANDI
+  TESLIM
+  IPTAL
+}
+
+enum QuoteStatus {
+  TASLAK
+  GONDERILDI
+  REVIZE
+  KABUL
+  RED
+}
+
+enum WorkOrderStatus {
+  BEKLIYOR
+  URETIMDE
+  TAMAMLANDI
+  IPTAL
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  fullName     String
+  passwordHash String
+  role         UserRole  @default(OPERATOR)
+  active       Boolean   @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model RoleConfig {
+  roleKey     String   @id
+  label       String
+  permissions Json     @default("[]")
+  isSystem    Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+model Customer {
+  id                    String                @id @default(cuid())
+  code                  String                @unique
+  companyName           String
+  companyType           String?
+  sector                String?
+  contactName           String?
+  phone                 String?
+  email                 String?
+  taxNumber             String?               @map("tax_number")
+  taxOffice             String?               @map("tax_office")
+  muhasebeKodu          String?
+  accountCode           String?               @map("account_code")
+  address               String?
+  billingAddress        String?
+  shippingAddress       String?
+  status                String                @default("POTANSIYEL")
+  segment               String?
+  notes                 String?
+  searchIndex           String?
+  lastOrderDate         DateTime?
+  paymentTermDays       Int                   @default(30)
+  paymentTermType       String                @default("STANDART")
+  paymentTermDayOfMonth Int?
+  paymentTermMonths     Int?
+  paymentTermWeek       Int?
+  paymentTermWeekday    Int?
+  bankName              String?
+  iban                  String?
+  isExport              Boolean               @default(false) @map("is_export")
+  isDemo                Boolean               @default(false)
+  deletedAt             DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  complaints            Complaint[]
+  activities            CustomerActivity[]
+  contacts              CustomerContact[]
+  bankAccounts          CustomerBankAccount[]
+  documents             Document[]
+  financialMovements    FinancialMovement[]
+  invoices              Invoice[]
+  orders                Order[]
+  quotes                Quote[]
+  stockMovements        StockMovement[]
+  purchaseRequests      PurchaseRequest[]
+  scrapSales            ScrapSale[]
+  dekontlar             Dekont[]
+  customerParts         CustomerPart[]
+  muhasebeFisleri       FisBaslik[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@index([isDemo, deletedAt])
+  @@index([taxNumber])
+  @@index([accountCode])
+  @@index([muhasebeKodu])
+}
+
+model Supplier {
+  id                    String                @id @default(cuid())
+  code                  String                @unique
+  companyName           String
+  companyType           String?
+  contactName           String?
+  phone                 String?
+  email                 String?
+  taxNumber             String?               @map("tax_number")
+  taxOffice             String?               @map("tax_office")
+  muhasebeKodu          String?
+  giderHesapKodu        String?               @map("gider_hesap_kodu")
+  accountCode           String?               @map("account_code")
+  address               String?
+  billingAddress        String?
+  shippingAddress       String?
+  notes                 String?
+  status                String                @default("AKTIF")
+  segment               String?
+  searchIndex           String?
+  lastOrderDate         DateTime?
+  paymentTermDays       Int                   @default(30)
+  paymentTermType       String                @default("STANDART")
+  paymentTermDayOfMonth Int?
+  paymentTermMonths     Int?
+  paymentTermWeek       Int?
+  paymentTermWeekday    Int?
+  bankName              String?
+  iban                  String?
+  isDemo                Boolean               @default(false)
+  deletedAt             DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  activities            CustomerActivity[]
+  contacts              CustomerContact[]
+  bankAccounts          CustomerBankAccount[]
+  financialMovements    FinancialMovement[]
+  invoices              Invoice[]
+  orders                Order[]
+  stockMovements        StockMovement[]
+  stockLots             StockLot[]
+  purchaseRequests      PurchaseRequest[]
+  quotes                Quote[]
+  externalOperations    ExternalOperation[]
+  dekontlar             Dekont[]
+  muhasebeFisleri       FisBaslik[]
+  customerParts         CustomerPart[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@index([isDemo, deletedAt])
+  @@index([taxNumber])
+  @@index([accountCode])
+  @@index([muhasebeKodu])
+}
+
+model CustomerContact {
+  id           String        @id @default(cuid())
+  customerId   String?
+  supplierId   String?
+  name         String
+  title        String?
+  phone        String?
+  landline     String?
+  extension    String?
+  email        String?
+  isDefault    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  supplier     Supplier?     @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  customer     Customer?     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  dealContacts DealContact[]
+}
+
+model CustomerBankAccount {
+  id         String    @id @default(cuid())
+  customerId String?
+  supplierId String?
+  bankName   String?
+  iban       String?
+  branchName String?
+  branchCode String?
+  swiftCode  String?
+  currency   String    @default("TRY")
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([supplierId])
+}
+
+model CustomerActivity {
+  id            String    @id @default(cuid())
+  customerId    String?
+  supplierId    String?
+  type          String
+  title         String
+  detail        String?
+  reminderDate  DateTime?
+  createdByName String?
+  createdAt     DateTime  @default(now())
+  supplier      Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  customer      Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([supplierId])
+  @@index([createdAt])
+}
+
+model Material {
+  id               String            @id @default(cuid())
+  code             String            @unique
+  partyProductCode String?           @map("party_product_code")
+  name             String
+  category         String            @default("HAMMADDE")
+  unit             String            @default("kg")
+  currentStock     Float             @default(0)
+  criticalLevel    Float             @default(0)
+  notes            String?
+  rawMaterial      String?
+  barLengthMm      Float?
+  netWeightGr      Float?
+  createdByName    String?
+  isDemo           Boolean           @default(false)
+  deletedAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  bomComponents    BomComponent[]
+  outputBoms       Bom[]             @relation("BomOutputMaterial")
+  orderItems       OrderItem[]
+  quoteItems       QuoteItem[]
+  purchaseRequests PurchaseRequest[]
+  movements        StockMovement[]
+  lots             StockLot[]
+  customerParts    CustomerPart[]
+
+  @@index([category])
+  @@index([deletedAt])
+  @@index([isDemo, deletedAt])
+}
+
+model CustomerPart {
+  id               String    @id @default(cuid())
+  customerId       String?
+  supplierId       String?
+  materialId       String
+  customerPartCode String    @map("customer_part_code")
+  description      String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  customer         Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  supplier         Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  material         Material  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  deletedAt        DateTime?
+  deletedBy        String?
+
+  @@unique([customerId, materialId])
+  @@unique([supplierId, materialId])
+  @@index([customerId, customerPartCode])
+  @@index([supplierId, customerPartCode])
+  @@map("customer_parts")
+}
+
+model StockMovement {
+  id             String        @id @default(cuid())
+  materialId     String
+  type           String
+  quantity       Float
+  unit           String
+  lotNo          String?
+  unitPrice      Decimal?      @default(0)
+  date           DateTime      @default(now())
+  note           String?
+  supplierId     String?
+  orderId        String?
+  customerId     String?
+  referenceType  String?
+  referenceId    String?
+  lotId          String?
+  deliveryNoteId String?
+  isDemo         Boolean       @default(false)
+  deletedAt      DateTime?
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  order          Order?        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  supplier       Supplier?     @relation(fields: [supplierId], references: [id])
+  customer       Customer?     @relation(fields: [customerId], references: [id])
+  material       Material      @relation(fields: [materialId], references: [id])
+  lot            StockLot?     @relation(fields: [lotId], references: [id])
+  deliveryNote   DeliveryNote? @relation(fields: [deliveryNoteId], references: [id])
+
+  @@index([materialId])
+  @@index([lotId])
+  @@index([date])
+  @@index([type])
+  @@index([supplierId])
+  @@index([orderId])
+  @@index([deliveryNoteId])
+}
+
+model StockLot {
+  id         String   @id @default(cuid())
+  materialId String
+  lotNo      String
+  quantity   Float    @default(0)
+  unitPrice  Decimal?
+  supplierId String?
+  location   String?
+  receivedAt DateTime @default(now())
+  isDemo     Boolean  @default(false)
+
+  material       Material        @relation(fields: [materialId], references: [id])
+  supplier       Supplier?       @relation(fields: [supplierId], references: [id])
+  stockMovements StockMovement[]
+
+  @@unique([materialId, lotNo])
+}
+
+model ScrapSale {
+  id          String    @id @default(cuid())
+  weightKg    Float
+  unitPrice   Decimal   @default(0)
+  totalAmount Decimal   @default(0)
+  buyer       String?
+  customerId  String?
+  isOfficial  Boolean   @default(false)
+  date        DateTime  @default(now())
+  note        String?
+  isDemo      Boolean   @default(false)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  customer    Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Order {
+  id                  String              @id @default(cuid())
+  orderNo             String              @unique
+  partyType           String              @default("MUSTERI")
+  customerId          String?
+  supplierId          String?
+  status              OrderStatus         @default(ALINDI)
+  source              String              @default("MANUEL")
+  priority            String              @default("NORMAL")
+  totalAmount         Decimal             @default(0)
+  currency            String              @default("TRY")
+  dueDate             DateTime?
+  leadTimeDays        Int?                @default(0)
+  deliveredDate       DateTime?
+  notes               String?
+  noteTags            String[]            @default([])
+  financialStatus     String              @default("BEKLIYOR")
+  isDemo              Boolean             @default(false)
+  createdByName       String?
+  historyJson         Json?               @default("[]")
+  deletedAt           DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  quoteId             String?
+  quoteNo             String?
+  customerAgreementNo String?
+  shippingCompany     String?
+  trackingNumber      String?
+  deliveryNo          String?
+  cancellationReason  String?
+  freightCostTry      Decimal             @default(0)
+  insuranceCostTry    Decimal             @default(0)
+  customsCostTry      Decimal             @default(0)
+  boms                Bom[]
+  documents           Document[]
+  financialMovements  FinancialMovement[]
+  invoices            Invoice[]
+  quote               Quote?              @relation(fields: [quoteId], references: [id])
+  supplier            Supplier?           @relation(fields: [supplierId], references: [id])
+  customer            Customer?           @relation(fields: [customerId], references: [id])
+  attachments         OrderAttachment[]
+  items               OrderItem[]
+  qualityChecks       QualityCheck[]
+  stockMovements      StockMovement[]
+  workOrders          WorkOrder[]
+  deliveryNotes       DeliveryNote[]
+  complaints          Complaint[]
+  dealContacts        DealContact[]
+
+  taxRate Int @default(20)
+
+  @@index([customerId])
+  @@index([supplierId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([isDemo, deletedAt])
+  @@index([financialStatus])
+}
+
+model OrderAttachment {
+  id        String   @id @default(cuid())
+  orderId   String
+  fileName  String
+  filePath  String
+  mimeType  String?
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model OrderItem {
+  id                 String             @id @default(cuid())
+  orderId            String
+  lineNo             Float?             @map("line_no")
+  description        String
+  productCode        String?
+  partyProductCode   String?
+  quantity           Float
+  unitPrice          Decimal            @default(0)
+  partLength         Decimal?
+  cuttingAllowanceMm Decimal?
+  processingTime     Decimal?
+  materialChart      Decimal?
+  materialId         String?
+  materialType       String?
+  status             String             @default("BEKLIYOR")
+  qcApprovedQty      Float              @default(0)
+  quantityDelivered  Float              @default(0)
+  invoiceItems       InvoiceItem[]
+  deliveryNoteItems  DeliveryNoteItem[]
+  material           Material?          @relation(fields: [materialId], references: [id])
+  order              Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  qualityChecks      QualityCheck[]
+  workOrders         WorkOrder[]
+
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@index([orderId, lineNo])
+}
+
+model DeliveryNote {
+  id                  String             @id @default(cuid())
+  deliveryNo          String             @unique
+  orderId             String
+  status              String             @default("ONAYLANDI")
+  vehiclePlate        String?
+  driverName          String?
+  driverPhone         String?
+  shippingCompany     String?
+  trackingNumber      String?
+  recipientName       String?
+  deliveryAddress     String?
+  customerAgreementNo String?
+  notes               String?
+  freightCostTry      Decimal            @default(0)
+  insuranceCostTry    Decimal            @default(0)
+  customsCostTry      Decimal            @default(0)
+  deliveredAt         DateTime           @default(now())
+  createdByName       String?
+  invoiceId           String?
+  isDemo              Boolean            @default(false)
+  deletedAt           DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  order               Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  invoice             Invoice?           @relation(fields: [invoiceId], references: [id])
+  items               DeliveryNoteItem[]
+  stockMovements      StockMovement[]
+
+  @@index([orderId])
+  @@index([status])
+  @@index([deliveredAt])
+  @@index([invoiceId])
+  @@index([isDemo, deletedAt])
+}
+
+model DeliveryNoteItem {
+  id                String        @id @default(cuid())
+  deliveryNoteId    String
+  orderItemId       String
+  lineNo            Float?        @map("line_no")
+  qualityCheckId    String?
+  productCode       String?
+  description       String
+  quantityDelivered Float
+  unit              String        @default("adet")
+  deliveryNote      DeliveryNote  @relation(fields: [deliveryNoteId], references: [id], onDelete: Cascade)
+  orderItem         OrderItem     @relation(fields: [orderItemId], references: [id])
+  qualityCheck      QualityCheck? @relation(fields: [qualityCheckId], references: [id])
+
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@index([deliveryNoteId])
+  @@index([orderItemId])
+  @@index([deliveryNoteId, lineNo])
+}
+
+model Quote {
+  id                       String        @id @default(cuid())
+  quoteNo                  String
+  version                  Int           @default(1)
+  partyType                String        @default("MUSTERI")
+  customerId               String?
+  supplierId               String?
+  status                   QuoteStatus   @default(TASLAK)
+  source                   String        @default("MANUEL")
+  priority                 String        @default("NORMAL")
+  totalAmount              Decimal       @default(0)
+  taxRate                  Int           @default(20)
+  paymentTermDays          Int           @default(0)
+  currency                 String        @default("TRY")
+  exchangeRate             Decimal?
+  marginPct                Decimal?
+  validUntil               DateTime?
+  leadTimeDays             Int           @default(0)
+  lostReason               String?
+  notes                    String?
+  noteTags                 String[]      @default([])
+  sourceProofText          String?
+  officialDocumentExpected Boolean       @default(false)
+  isDemo                   Boolean       @default(false)
+  createdByName            String?
+  historyJson              Json?         @default("[]")
+  deletedAt                DateTime?
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+  orderNo                  String?
+  freightCostTry           Decimal       @default(0)
+  insuranceCostTry         Decimal       @default(0)
+  customsCostTry           Decimal       @default(0)
+  orders                   Order[]
+  customer                 Customer?     @relation(fields: [customerId], references: [id])
+  supplier                 Supplier?     @relation(fields: [supplierId], references: [id])
+  items                    QuoteItem[]
+  dealContacts             DealContact[]
+
+  @@unique([quoteNo, version])
+  @@index([partyType])
+  @@index([supplierId])
+}
+
+model QuoteItem {
+  id                  String    @id @default(cuid())
+  quoteId             String
+  lineNo              Float?    @map("line_no")
+  description         String
+  productCode         String?
+  partyProductCode    String?
+  materialId          String?
+  quantity            Float
+  toleranceQty        Int       @default(0)
+  materialType        String
+  processingTime      Float     @default(0)
+  partLength          Float     @default(0)
+  cuttingAllowanceMm  Float     @default(3)
+  materialChart       Float     @default(0)
+  materialKgPrice     Float     @default(0)
+  scrapKgPrice        Float     @default(0)
+  netMachinedWeightGr Float     @default(0)
+  platingCost         Float     @default(0)
+  technicalDrawing    String?
+  netWeightCalc       Json?
+  unitCost            Float     @default(0)
+  unitPrice           Float     @default(0)
+  quote               Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  material            Material? @relation(fields: [materialId], references: [id])
+
+  @@index([quoteId, lineNo])
+  @@index([materialId])
+}
+
+model DealContact {
+  id                String           @id @default(cuid())
+  quoteId           String?
+  orderId           String?
+  customerContactId String?
+  freeTextName      String?
+  isPrimary         Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  quote             Quote?           @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  order             Order?           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerContact   CustomerContact? @relation(fields: [customerContactId], references: [id])
+
+  @@index([quoteId])
+  @@index([orderId])
+  @@index([customerContactId])
+}
+
+model Machine {
+  id                String              @id @default(cuid())
+  code              String              @unique
+  name              String
+  category          String              @default("CNC Otomat")
+  brand             String              @default("Mitsubishi")
+  model             String              @default("M70A")
+  serialNo          String?
+  year              String?
+  quantity          Float               @default(1)
+  location          String?
+  ownership         String              @default("KENDI")
+  physicalCondition String              @default("IYI")
+  maintenancePeriod String              @default("YILLIK")
+  lastService       DateTime?
+  nextService       DateTime?
+  responsible       String?
+  unitCost          Decimal             @default(0)
+  depreciationRate  Decimal             @default(0)
+  purchaseDate      DateTime?
+  status            String              @default("AKTIF")
+  notes             String?
+  isDemo            Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  maintenance       MaintenanceRecord[]
+  routingSteps      RoutingStep[]
+  shiftAssignments  ShiftAssignment[]
+  deletedAt         DateTime?
+  deletedBy         String?
+}
+
+model MaintenanceRecord {
+  id            String    @id @default(cuid())
+  machineId     String
+  type          String    @default("PLANLI")
+  date          DateTime  @default(now())
+  description   String?
+  downtimeHours Float     @default(0)
+  cost          Decimal   @default(0)
+  technician    String?
+  partsReplaced String?
+  isDemo        Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  deletedAt     DateTime?
+  machine       Machine   @relation(fields: [machineId], references: [id])
+}
+
+model Employee {
+  id               String             @id @default(cuid())
+  code             String             @unique
+  fullName         String
+  title            String?
+  startDate        DateTime?
+  phone            String?
+  email            String?
+  active           Boolean            @default(true)
+  notes            String?
+  isDemo           Boolean            @default(false)
+  deletedAt        DateTime?
+  createdByName    String?
+  updatedByName    String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  address          String?
+  resumeUrl        String?
+  tcNo             String?
+  advances         EmployeeAdvance[]
+  documents        EmployeeDocument[]
+  leaves           EmployeeLeave[]
+  overtimes        EmployeeOvertime[]
+  salaries         EmployeeSalary[]
+  routingSteps     RoutingStep[]
+  shiftAssignments ShiftAssignment[]
+  quickExpenses    QuickExpense[]
+}
+
+model EmployeeDocument {
+  id         String   @id @default(cuid())
+  employeeId String
+  category   String
+  slot       String
+  label      String?
+  fileName   String
+  fileUrl    String
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, category, slot])
+  @@index([employeeId, category])
+}
+
+model EmployeeLeave {
+  id         String   @id @default(cuid())
+  employeeId String
+  startDate  DateTime
+  endDate    DateTime
+  reason     String?
+  status     String   @default("ONAYLANDI")
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  employee   Employee @relation(fields: [employeeId], references: [id])
+}
+
+model EmployeeSalary {
+  id         String   @id @default(cuid())
+  employeeId String
+  amount     Decimal
+  currency   String   @default("TRY")
+  period     String
+  status     String   @default("ODENDI")
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  employee   Employee @relation(fields: [employeeId], references: [id])
+}
+
+model EmployeeAdvance {
+  id         String   @id @default(cuid())
+  employeeId String
+  amount     Decimal
+  currency   String   @default("TRY")
+  date       DateTime @default(now())
+  reason     String?
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  employee   Employee @relation(fields: [employeeId], references: [id])
+}
+
+model EmployeeOvertime {
+  id           String   @id @default(cuid())
+  employeeId   String
+  date         DateTime
+  regularHours Float    @default(0)
+  hours        Float
+  reason       String?
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  employee     Employee @relation(fields: [employeeId], references: [id])
+}
+
+model ShiftAssignment {
+  id                String        @id @default(cuid())
+  date              DateTime      @db.Date
+  shiftTemplateId   String
+  employeeId        String?
+  machineId         String?
+  workOrderId       String?
+  routingStepId     String?
+  plannedNetMinutes Int?
+  status            String        @default("PLANLI")
+  note              String?
+  isDemo            Boolean       @default(false)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  shiftTemplate     ShiftTemplate @relation(fields: [shiftTemplateId], references: [id])
+  employee          Employee?     @relation(fields: [employeeId], references: [id])
+  machine           Machine?      @relation(fields: [machineId], references: [id])
+  workOrder         WorkOrder?    @relation(fields: [workOrderId], references: [id])
+  routingStep       RoutingStep?  @relation(fields: [routingStepId], references: [id])
+
+  @@index([machineId, date])
+  @@index([employeeId, date])
+  @@index([workOrderId])
+  @@index([routingStepId])
+  @@index([shiftTemplateId, date])
+}
+
+model FactoryCalendar {
+  id              String   @id @default("default")
+  timezone        String   @default("Europe/Istanbul")
+  saturdayWorking Boolean  @default(false)
+  sundayWorking   Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+model ShiftTemplate {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  name            String
+  startTime       String
+  endTime         String
+  crossesMidnight Boolean           @default(false)
+  grossMinutes    Int
+  netMinutes      Int
+  sortOrder       Int               @default(0)
+  isActive        Boolean           @default(true)
+  isDemo          Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  breaks          ShiftBreak[]
+  schedules       ShiftSchedule[]
+  assignments     ShiftAssignment[]
+  routingSteps    RoutingStep[]
+}
+
+model ShiftBreak {
+  id              String        @id @default(cuid())
+  shiftTemplateId String
+  name            String
+  startTime       String
+  durationMinutes Int
+  isPaid          Boolean       @default(true)
+  shiftTemplate   ShiftTemplate @relation(fields: [shiftTemplateId], references: [id], onDelete: Cascade)
+}
+
+model ShiftSchedule {
+  id              String        @id @default(cuid())
+  dayOfWeek       Int
+  shiftTemplateId String
+  isWorkingDay    Boolean       @default(true)
+  shiftTemplate   ShiftTemplate @relation(fields: [shiftTemplateId], references: [id], onDelete: Cascade)
+
+  @@unique([dayOfWeek, shiftTemplateId])
+}
+
+model CalendarException {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  type      String
+  note      String?
+  isWorking Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([date])
+}
+
+model WorkOrder {
+  id               String            @id @default(cuid())
+  workOrderNo      String            @unique
+  orderId          String
+  /**
+   * Hangi sipariş kalemi için açıldı — çok kalemli siparişte eşleştirme
+   * eskiden yalnızca reçetenin çıktı ürünü üzerinden dolaylı yapılıyordu.
+   */
+  orderItemId      String?
+  status           WorkOrderStatus   @default(BEKLIYOR)
+  plannedStart     DateTime?
+  plannedEnd       DateTime?
+  notes            String?
+  delayReason      String?
+  delayNote        String?
+  delayUpdatedAt   DateTime?
+  producedQty      Float             @default(0)
+  scrapQty         Float             @default(0)
+  deletedAt        DateTime?
+  deletedBy        String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  bomId            String?
+  qualityChecks    QualityCheck[]
+  steps            RoutingStep[]
+  shiftAssignments ShiftAssignment[]
+  bom              Bom?              @relation(fields: [bomId], references: [id])
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem        OrderItem?        @relation(fields: [orderItemId], references: [id])
+
+  @@index([orderId])
+  @@index([orderItemId])
+  @@index([status])
+}
+
+model RoutingStep {
+  id                 String              @id @default(cuid())
+  workOrderId        String
+  sequence           Int
+  name               String
+  machineId          String?
+  employeeId         String?
+  shiftTemplateId    String?
+  estimatedMinutes   Int?
+  actualMinutes      Int?
+  plannedStart       DateTime?
+  plannedEnd         DateTime?
+  durationUnit       String              @default("DAKIKA")
+  delayReason        String?
+  status             String              @default("BEKLIYOR")
+  isExternal         Boolean             @default(false)
+  /**
+   * Plan dışı düzeltme/rötuş operasyonu (örn. CNC'de sapan parçanın indekste düzeltilmesi)
+   */
+  isRework           Boolean             @default(false)
+  /**
+   * Düzeltmeyi doğuran olay: MAKINE | INSAN | HAMMADDE | DIGER
+   */
+  reworkCause        String?
+  /**
+   * Olayın ve yapılan müdahalenin açıklaması
+   */
+  reworkNote         String?
+  producedQty        Float               @default(0)
+  scrapQty           Float               @default(0)
+  operatorNote       String?
+  createdAt          DateTime            @default(now())
+  employee           Employee?           @relation(fields: [employeeId], references: [id])
+  machine            Machine?            @relation(fields: [machineId], references: [id])
+  shiftTemplate      ShiftTemplate?      @relation(fields: [shiftTemplateId], references: [id])
+  workOrder          WorkOrder           @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  shiftAssignments   ShiftAssignment[]
+  externalOperations ExternalOperation[]
+}
+
+model QualityCheck {
+  id                String             @id @default(cuid())
+  qualityNo         String?
+  orderId           String?
+  orderItemId       String?
+  workOrderId       String?
+  result            String             @default("GECTI")
+  approvedQty       Float?
+  measurement       String?
+  defectType        String?
+  scrapCount        Int                @default(0)
+  inspector         String?
+  date              DateTime           @default(now())
+  note              String?
+  isDemo            Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  workOrder         WorkOrder?         @relation(fields: [workOrderId], references: [id])
+  orderItem         OrderItem?         @relation(fields: [orderItemId], references: [id])
+  order             Order?             @relation(fields: [orderId], references: [id])
+  deliveryNoteItems DeliveryNoteItem[]
+  deletedAt         DateTime?
+  deletedBy         String?
+}
+
+model Document {
+  id         String    @id @default(cuid())
+  name       String
+  type       String    @default("PDF")
+  version    Int       @default(1)
+  filePath   String?
+  approved   Boolean   @default(false)
+  customerId String?
+  orderId    String?
+  notes      String?
+  isDemo     Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  order      Order?    @relation(fields: [orderId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String
+  title     String
+  message   String
+  channel   String   @default("UYGULAMA")
+  read      Boolean  @default(false)
+  userId    String?
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  userName   String?
+  userRole   String
+  action     String
+  resource   String
+  resourceId String
+  details    Json?
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([resource, resourceId])
+  @@index([userId])
+}
+
+model FinancialMovement {
+  id                String              @id @default(cuid())
+  direction         String
+  method            String              @default("NAKIT")
+  category          String?
+  amount            Decimal             @default(0)
+  currency          String              @default("TRY")
+  description       String?
+  serialNo          String?
+  date              DateTime            @default(now())
+  dueDate           DateTime?
+  settled           Boolean             @default(false)
+  settledDate       DateTime?
+  customerId        String?
+  supplierId        String?
+  orderId           String?
+  bankAccountId     String?
+  invoiceId         String?
+  invoicePaymentId  String?             @unique
+  ciroKaynakId      String?
+  exchangeRate      Decimal?
+  isDemo            Boolean             @default(false)
+  deletedAt         DateTime?
+  createdById       String?
+  createdAt         DateTime            @default(now())
+  order             Order?              @relation(fields: [orderId], references: [id])
+  supplier          Supplier?           @relation(fields: [supplierId], references: [id])
+  customer          Customer?           @relation(fields: [customerId], references: [id])
+  bankAccount       CompanyBankAccount? @relation(fields: [bankAccountId], references: [id])
+  invoice           Invoice?            @relation(fields: [invoiceId], references: [id])
+  invoicePayment    InvoicePayment?     @relation(fields: [invoicePaymentId], references: [id], onDelete: Cascade)
+  ciroKaynak        FinancialMovement?  @relation("Ciro", fields: [ciroKaynakId], references: [id])
+  cirolar           FinancialMovement[] @relation("Ciro")
+  quickExpense      QuickExpense?       @relation("ExpenseMovement")
+  reimbursedExpense QuickExpense?       @relation("ReimbursementMovement")
+  muhasebeFisleri   FisBaslik[]
+
+  @@index([customerId])
+  @@index([supplierId])
+  @@index([date])
+  @@index([direction])
+  @@index([settled])
+  @@index([isDemo, deletedAt])
+  @@index([bankAccountId])
+  @@index([invoiceId])
+  @@index([dueDate])
+  @@index([ciroKaynakId])
+}
+
+model Bom {
+  id               String         @id @default(cuid())
+  code             String         @unique
+  productName      String
+  description      String?
+  outputQty        Float          @default(1)
+  outputMaterialId String?
+  isDemo           Boolean        @default(false)
+  deletedAt        DateTime?
+  deletedBy        String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  orderId          String?
+  order            Order?         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  outputMaterial   Material?      @relation("BomOutputMaterial", fields: [outputMaterialId], references: [id])
+  components       BomComponent[]
+  workOrders       WorkOrder[]
+}
+
+model BomComponent {
+  id          String   @id @default(cuid())
+  bomId       String
+  materialId  String
+  quantityPer Float
+  material    Material @relation(fields: [materialId], references: [id])
+  bom         Bom      @relation(fields: [bomId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id                 String              @id @default(cuid())
+  invoiceNo          String              @unique
+  type               String              @default("SATIS") @map("invoice_type")
+  customerId         String?
+  supplierId         String?
+  orderId            String?
+  issueDate          DateTime            @default(now())
+  dueDate            DateTime
+  subtotal           Decimal             @default(0)
+  taxRate            Decimal             @default(20)
+  taxAmount          Decimal             @default(0)
+  totalAmount        Decimal             @default(0)
+  currency           String              @default("TRY")
+  exchangeRate       Decimal?            @map("exchange_rate")
+  status             String              @default("TASLAK")
+  paymentStatus      String              @default("ODENMEDI") @map("payment_status")
+  lucaSynced         Boolean             @default(false)
+  lucaSyncDate       DateTime?
+  attachment         String?
+  notes              String?
+  isDemo             Boolean             @default(false)
+  deletedAt          DateTime?
+  isImported         Boolean             @default(false) @map("is_imported")
+  kdvRate            Float?              @default(20) @map("kdv_rate")
+  kdvAmount          Decimal?            @default(0) @map("kdv_amount")
+  tevkifatRate       String?             @map("tevkifat_rate")
+  tevkifatAmount     Decimal?            @default(0) @map("tevkifat_amount")
+  netTotal           Decimal?            @default(0) @map("net_total")
+  gibInvoiceNo       String?             @unique @map("gib_invoice_no")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  order              Order?              @relation(fields: [orderId], references: [id])
+  supplier           Supplier?           @relation(fields: [supplierId], references: [id])
+  customer           Customer?           @relation(fields: [customerId], references: [id])
+  items              InvoiceItem[]
+  payments           InvoicePayment[]
+  deliveryNotes      DeliveryNote[]
+  financialMovements FinancialMovement[]
+  muhasebeFisi       FisBaslik?
+
+  @@index([customerId])
+  @@index([supplierId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([issueDate])
+  @@index([dueDate])
+  @@index([type])
+  @@index([isDemo, deletedAt])
+  @@index([isImported])
+}
+
+model InvoiceItem {
+  id          String     @id @default(cuid())
+  invoiceId   String
+  description String
+  quantity    Float
+  unit        String     @default("adet")
+  unitPrice   Decimal    @default(0)
+  amount      Decimal    @default(0)
+  expenseType String?
+  orderItemId String?
+  orderItem   OrderItem? @relation(fields: [orderItemId], references: [id])
+  invoice     Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@index([invoiceId, expenseType])
+}
+
+model InvoicePayment {
+  id                String              @id @default(cuid())
+  invoiceId         String
+  amount            Decimal             @default(0)
+  method            String              @default("NAKIT")
+  bankAccountId     String?
+  date              DateTime            @default(now())
+  note              String?
+  deletedAt         DateTime?
+  createdAt         DateTime            @default(now())
+  invoice           Invoice             @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  bankAccount       CompanyBankAccount? @relation(fields: [bankAccountId], references: [id])
+  financialMovement FinancialMovement?
+
+  @@index([invoiceId])
+  @@index([bankAccountId])
+}
+
+model TaxRecord {
+  id          String   @id @default(cuid())
+  period      String
+  type        String   @default("SGK")
+  description String
+  amount      Decimal?
+  isPaid      Boolean  @default(false)
+  isDemo      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BackupLog {
+  id        String   @id @default(cuid())
+  fileName  String
+  sizeBytes Int      @default(0)
+  type      String   @default("MANUEL")
+  status    String   @default("BASARILI")
+  message   String?
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ExcelSyncLog {
+  id         String   @id @default(cuid())
+  direction  String
+  module     String
+  fileName   String?
+  rowCount   Int      @default(0)
+  status     String   @default("BASARILI")
+  message    String?
+  isDemo     Boolean  @default(false)
+  syncedById String?
+  createdAt  DateTime @default(now())
+}
+
+model Fixture {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  name              String
+  category          String
+  serialNo          String?
+  purchaseDate      DateTime
+  purchasePrice     Decimal   @default(0)
+  status            String    @default("AKTIF")
+  brandModel        String?
+  manufactureYear   String?
+  location          String?
+  ownership         String?   @default("Kendi")
+  workingStatus     String?   @default("Aktif")
+  quantity          Float     @default(1)
+  unit              String?   @default("adet")
+  depreciationRate  Float?
+  maintenancePeriod String?
+  responsible       String?
+  isDemo            Boolean   @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model CompanySettings {
+  id          String   @id @default("default")
+  companyName String   @default("My Company")
+  contactName String?  @default("—")
+  phone       String?  @default("—")
+  email       String?  @default("—")
+  taxOffice   String?  @default("—")
+  taxNumber   String?  @default("—")
+  address     String?  @default("—")
+  mersisNo    String?  @default("—")
+  logo        String?
+  logoScale   Int      @default(100)
+  updatedAt   DateTime @updatedAt
+  extension   String?  @default("—")
+  landline    String?  @default("—")
+}
+
+model CompanyBankAccount {
+  id                 String              @id @default(cuid())
+  bankName           String
+  branchName         String?
+  accountName        String?
+  iban               String
+  currency           String              @default("TRY")
+  isDefault          Boolean             @default(false)
+  sortOrder          Int                 @default(0)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  financialMovements FinancialMovement[]
+  invoicePayments    InvoicePayment[]
+
+  @@index([isActive, sortOrder])
+}
+
+model CostCalculationSettings {
+  id                           String   @id @default("default")
+  profitMarginPercent          Float    @default(20)
+  profitMaxPercent             Float    @default(50)
+  defaultTaxRate               Float    @default(20)
+  taxRateOptionsJson           String   @default("[{\"rate\":0,\"label\":\"%0 (İhracat / Muaf)\"},{\"rate\":10,\"label\":\"%10 KDV\"},{\"rate\":20,\"label\":\"%20 KDV (Standart)\"}]")
+  brassScrapCoefficient        Float    @default(20)
+  cuttingAllowanceMm           Float    @default(3)
+  defaultBarLengthMm           Float    @default(3000)
+  barSafetyMarginMm            Float    @default(100)
+  shiftCapacityMinutes         Float    @default(540)
+  dailyMachineCostStandard     Float    @default(8000)
+  dailyMachineCostStainless    Float    @default(10000)
+  vadeMarkupPercentPerMonth    Float    @default(6)
+  defaultScrapKgPrice          Float    @default(0)
+  defaultPlatingCost           Float    @default(0)
+  costVarianceTolerancePercent Float    @default(10)
+  updatedAt                    DateTime @updatedAt
+}
+
+model Complaint {
+  id          String    @id @default(cuid())
+  customerId  String?
+  orderId     String?
+  date        DateTime  @default(now())
+  issue       String
+  quantity    Int       @default(0)
+  status      String    @default("İncelemede")
+  actionTaken String?
+  isDemo      Boolean   @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  order       Order?    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([deletedAt])
+}
+
+model PurchaseRequest {
+  id         String    @id @default(cuid())
+  requestNo  String?   @unique
+  materialId String?
+  itemName   String?
+  qty        Float     @default(0)
+  department String
+  date       DateTime  @default(now())
+  cost       Decimal   @default(0)
+  currency   String    @default("TRY")
+  priority   String    @default("Normal")
+  status     String    @default("Onay Bekliyor")
+  note       String?
+  supplierId String?
+  customerId String?
+  isDemo     Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  material   Material? @relation(fields: [materialId], references: [id])
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  deletedAt  DateTime?
+  deletedBy  String?
+}
+
+model TaxSchedule {
+  id        String   @id @default(cuid())
+  name      String
+  dueDate   DateTime
+  amount    Decimal  @default(0)
+  status    String   @default("Ödenmedi")
+  notes     String?
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ExpenseCategory {
+  id            String         @id @default(cuid())
+  code          String         @unique
+  name          String
+  description   String?
+  taxDeductible Boolean        @default(true)
+  isActive      Boolean        @default(true)
+  sortOrder     Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  expenses      QuickExpense[]
+
+  @@index([isActive, sortOrder])
+}
+
+model QuickExpense {
+  id                      String    @id @default(cuid())
+  expenseNo               String    @unique
+  categoryId              String
+  vendorName              String
+  vendorTaxNo             String?
+  subTotal                Decimal   @default(0)
+  taxRate                 Int       @default(20)
+  taxAmount               Decimal   @default(0)
+  amount                  Decimal   @default(0)
+  currency                String    @default("TRY")
+  paymentMethod           String    @default("NAKIT")
+  receiptType             String    @default("FIS")
+  isOfficialDocument      Boolean   @default(false)
+  receiptImagePath        String?
+  date                    DateTime  @default(now())
+  description             String
+  paidByEmployeeId        String?
+  isFromAdvance           Boolean   @default(false)
+  reimbursementStatus     String    @default("GEREKMEZ")
+  status                  String    @default("ONAY_BEKLIYOR")
+  approvedBy              String?
+  approvedAt              DateTime?
+  rejectionReason         String?
+  financialMovementId     String?   @unique
+  reimbursementMovementId String?   @unique
+  isDemo                  Boolean   @default(false)
+  createdById             String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  category              ExpenseCategory    @relation(fields: [categoryId], references: [id])
+  paidByEmployee        Employee?          @relation(fields: [paidByEmployeeId], references: [id], onDelete: SetNull)
+  financialMovement     FinancialMovement? @relation("ExpenseMovement", fields: [financialMovementId], references: [id], onDelete: SetNull)
+  reimbursementMovement FinancialMovement? @relation("ReimbursementMovement", fields: [reimbursementMovementId], references: [id], onDelete: SetNull)
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([date])
+  @@index([paidByEmployeeId])
+  @@index([isDemo])
+}
+
+enum ExternalOperationType {
+  KAPLAMA
+  ISIL_ISLEM
+  TASLAMA
+  POLISAJ
+  FASON_FREZE
+  LAZER_KESIM
+  DIGER
+}
+
+enum ExternalOperationStatus {
+  BEKLIYOR
+  GONDERILDI
+  KISMI_GELDI
+  TAMAMLANDI
+}
+
+model ExternalOperation {
+  id            String                @id @default(cuid())
+  routingStepId String
+  supplierId    String
+  operationType ExternalOperationType @default(DIGER)
+
+  sentQty     Float @default(0)
+  receivedQty Float @default(0)
+  defectQty   Float @default(0)
+  lostQty     Float @default(0)
+
+  unitCost  Decimal @default(0)
+  totalCost Decimal @default(0)
+
+  status ExternalOperationStatus @default(BEKLIYOR)
+
+  note        String?
+  isDemo      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  routingStep RoutingStep @relation(fields: [routingStepId], references: [id], onDelete: Cascade)
+  supplier    Supplier    @relation(fields: [supplierId], references: [id])
+
+  @@index([routingStepId])
+  @@index([supplierId])
+  @@index([status])
+}
+
+model HesapPlani {
+  id              String     @id @default(cuid())
+  kodu            String     @unique
+  adi             String
+  anaHesapKodu    String?
+  bakiyeKarakteri String
+  calismaDurumu   String     @default("AKTIF")
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  fisDetaylar     FisDetay[]
+}
+
+model FisBaslik {
+  id                  String             @id @default(cuid())
+  fisNo               String             @unique
+  tarih               DateTime
+  fisTipi             String
+  kaynakModul         String
+  aciklama            String?
+  customerId          String?
+  supplierId          String?
+  invoiceId           String?            @unique
+  financialMovementId String?
+  isDemo              Boolean            @default(false)
+  createdById         String?
+  deletedAt           DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  detaylar            FisDetay[]
+  customer            Customer?          @relation(fields: [customerId], references: [id])
+  supplier            Supplier?          @relation(fields: [supplierId], references: [id])
+  invoice             Invoice?           @relation(fields: [invoiceId], references: [id])
+  financialMovement   FinancialMovement? @relation(fields: [financialMovementId], references: [id])
+
+  @@index([tarih])
+  @@index([financialMovementId])
+  @@index([fisTipi])
+  @@index([isDemo, deletedAt])
+  @@index([customerId])
+  @@index([supplierId])
+}
+
+model FisDetay {
+  id          String     @id @default(cuid())
+  fisBaslikId String
+  hesapKodu   String
+  borc        Decimal    @default(0)
+  alacak      Decimal    @default(0)
+  aciklama    String?
+  fisBaslik   FisBaslik  @relation(fields: [fisBaslikId], references: [id], onDelete: Cascade)
+  hesapPlani  HesapPlani @relation(fields: [hesapKodu], references: [kodu])
+
+  @@index([fisBaslikId])
+  @@index([hesapKodu])
+}
+
+model Dekont {
+  id             String    @id @default(cuid())
+  dekontNo       String    @unique
+  tarih          DateTime
+  tip            String
+  customerId     String?
+  supplierId     String?
+  tutar          Decimal   @default(0)
+  paraBirimi     String    @default("TRY")
+  aciklama       String?
+  karsiHesapKodu String?
+  isDemo         Boolean   @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  customer       Customer? @relation(fields: [customerId], references: [id])
+  supplier       Supplier? @relation(fields: [supplierId], references: [id])
+
+  @@index([tarih])
+  @@index([isDemo, deletedAt])
+  @@index([customerId])
+  @@index([supplierId])
+}
+
+model InvoiceImportLog {
+  id           String   @id @default(cuid())
+  importDate   DateTime @default(now()) @map("import_date")
+  importedBy   String   @map("imported_by")
+  source       String
+  successCount Int      @map("success_count")
+  errorCount   Int      @map("error_count")
+  details      String?
+
+  @@map("invoice_import_logs")
+}
+
+model StoredFile {
+  id        String   @id @default(cuid())
+  kind      String
+  name      String
+  data      Bytes
+  mimeType  String?
+  sizeBytes Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([kind, name])
+}

@@ -1,0 +1,25 @@
+export const FIELD_LIMITS = {
+  NAME: 100,
+  SHORT: 50,
+  CODE: 30,
+  TAX_OFFICE: 50,
+  TAX_NUMBER: 11,
+  EMAIL: 254,
+  ADDRESS: 250,
+  NOTES: 500,
+  DESCRIPTION: 300,
+  URL_PATH: 500,
+  IBAN: 34,
+  BANK_NAME: 60,
+  MONEY: 999_999_999.99,
+  QTY: 1_000_000,
+  PERCENT: 100,
+} as const;
+
+export const MAX_CONTACTS = 10;
+
+export const CONTACTS_JSON_LIMIT = MAX_CONTACTS * 600;
+
+export const MAX_BANK_ACCOUNTS = 10;
+
+export const BANK_ACCOUNTS_JSON_LIMIT = MAX_BANK_ACCOUNTS * 400;

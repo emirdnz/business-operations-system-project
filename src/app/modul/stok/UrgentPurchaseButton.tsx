@@ -1,0 +1,31 @@
+"use client";
+
+import { useTransition } from "react";
+import { ShoppingCart } from "lucide-react";
+import { useToast } from "@/components/ToastProvider";
+import { createUrgentPurchaseRequest } from "./actions";
+
+export default function UrgentPurchaseButton({ materialId }: { materialId: string }) {
+  const [pending, startTransition] = useTransition();
+  const { showToast } = useToast();
+
+  return (
+    <button
+      disabled={pending}
+      onClick={() => {
+        startTransition(async () => {
+          const res = await createUrgentPurchaseRequest(materialId);
+          if (res.ok) {
+            showToast("Acil satın alma talebi oluşturuldu.", "success");
+          } else {
+            showToast(res.error || "Talep oluşturulamadı.", "error");
+          }
+        });
+      }}
+      className="inline-flex items-center gap-1 rounded bg-rose-600 px-2 py-1 text-xs font-semibold text-zinc-100 transition hover:bg-rose-700 disabled:opacity-50"
+    >
+      <ShoppingCart className="h-3 w-3" />
+      {pending ? "Açılıyor..." : "Talep Aç"}
+    </button>
+  );
+}
