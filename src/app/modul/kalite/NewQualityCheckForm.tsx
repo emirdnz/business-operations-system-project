@@ -6,7 +6,7 @@ import { Plus, X, Search, AlertTriangle } from "lucide-react";
 import { QC_RESULT, DEFECT_TYPE } from "@/lib/constants";
 import { createQualityCheck } from "./actions";
 import { ERP_FIELD } from "@/lib/ui-classes";
-import { clampNumberInput } from "@/lib/auto-format";
+import MoneyInput from "@/components/MoneyInput";
 import { useToast } from "@/components/ToastProvider";
 
 type OrderOption = {
@@ -212,12 +212,9 @@ export default function NewQualityCheckForm({
               {result === "GECTI" && orderItemId && maxApproveQty !== null && maxApproveQty > 0 && (
                 <label className="block text-xs font-medium text-slate-500 dark:text-zinc-400">
                   Onaylanan Miktar
-                  <input
+                  <MoneyInput
                     name="approvedQty"
-                    type="number"
-                    min={1}
-                    max={maxApproveQty}
-                    step="any"
+                    maxVal={maxApproveQty}
                     defaultValue={maxApproveQty}
                     className={`mt-1.5 ${inputCls}`}
                   />
@@ -261,7 +258,7 @@ export default function NewQualityCheckForm({
                   </label>
                   <label className="text-xs font-medium text-rose-800 dark:text-rose-400">
                     Fire Adedi
-                    <input name="scrapCount" type="number" min="0" max={1000000} defaultValue="0" onChange={(e) => clampNumberInput(e, 1000000)} className={`mt-1.5 ${inputCls}`} />
+                    <MoneyInput name="scrapCount" maxVal={1000000} placeholder="0" className={`mt-1.5 ${inputCls}`} />
                   </label>
                 </div>
               )}

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { X, Edit2 } from "lucide-react";
 import { QC_RESULT, DEFECT_TYPE } from "@/lib/constants";
 import { updateQualityCheck } from "./actions";
+import MoneyInput from "@/components/MoneyInput";
 import { ERP_FIELD } from "@/lib/ui-classes";
 
 export default function EditQualityCheckModal({ check, isMenuItem }: { check: any, isMenuItem?: boolean }) {
@@ -89,7 +90,7 @@ export default function EditQualityCheckModal({ check, isMenuItem }: { check: an
                   </label>
                   <label className="text-xs font-medium text-rose-800 dark:text-rose-400">
                     Fire Adedi
-                    <input name="scrapCount" type="number" min="0" defaultValue={check.scrapCount || 0} className={`mt-1.5 ${inputCls}`} />
+                    <MoneyInput name="scrapCount" defaultValue={check.scrapCount || 0} maxVal={1000000} placeholder="0" className={`mt-1.5 ${inputCls}`} />
                   </label>
                 </div>
               )}

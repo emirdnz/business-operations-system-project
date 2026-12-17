@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { Check, Save, Flag, X, Wrench, Send } from "lucide-react";
 import { STEP_STATUS, stepStatus, reworkCause } from "@/lib/constants";
 import { durationFromMinutes, formatDurationMinutes } from "@/lib/duration";
@@ -332,12 +333,10 @@ export default function StepRow({
               <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-emerald-900/70 dark:text-emerald-300/70">
                 Üretilen Adet *
               </span>
-              <input
-                type="number"
-                min={1}
-                inputMode="numeric"
-                value={producedQty}
-                onChange={(e) => setProducedQty(e.target.value)}
+              <FormattedNumberInput
+                maxVal={1000000}
+                value={Number(producedQty) || 0}
+                onChange={(n: number) => setProducedQty(n ? String(n) : "")}
                 className={selectCls}
                 placeholder="örn. 500"
                 autoFocus
@@ -348,12 +347,10 @@ export default function StepRow({
               <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-emerald-900/70 dark:text-emerald-300/70">
                 Fire Adedi
               </span>
-              <input
-                type="number"
-                min={0}
-                inputMode="numeric"
-                value={scrapQty}
-                onChange={(e) => setScrapQty(e.target.value)}
+              <FormattedNumberInput
+                maxVal={1000000}
+                value={Number(scrapQty) || 0}
+                onChange={(n: number) => setScrapQty(n ? String(n) : "")}
                 className={selectCls}
                 placeholder="0"
               />

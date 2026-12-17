@@ -8,7 +8,6 @@ import Modal from "@/components/Modal";
 import { createScrapSale } from "./actions";
 import SearchableCariSelect from "@/components/SearchableCariSelect";
 import type { CariPartyOption } from "@/lib/quote-party";
-import { clampNumberInput } from "@/lib/auto-format";
 
 export default function ScrapSaleForm({ parties = [] }: { parties?: CariPartyOption[] }) {
   const { open, openModal, isDirty, formProps, requestClose, closeAfterSave, modalProps } = useModalState();
@@ -42,7 +41,7 @@ export default function ScrapSaleForm({ parties = [] }: { parties?: CariPartyOpt
             <form action={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2" {...formProps}>
               <label className="text-xs font-medium text-slate-500">
                 Ağırlık (kg) *
-                <input name="weightKg" type="number" min="0" max={1000000} step="any" required onChange={(e) => clampNumberInput(e, 1000000)} className={`mt-1 ${inputCls}`} />
+                <MoneyInput name="weightKg" maxVal={1000000} required className={`mt-1 ${inputCls}`} />
               </label>
               <label className="text-xs font-medium text-slate-500">
                 Birim Fiyat (₺/kg)

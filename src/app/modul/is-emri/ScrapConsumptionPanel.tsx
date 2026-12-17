@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { Flame, Plus, X } from "lucide-react";
 import { SCRAP_REASONS, scrapReason } from "@/lib/constants";
 import { Badge } from "@/components/Badge";
@@ -97,14 +98,12 @@ export default function ScrapConsumptionPanel({
           </label>
           <label className="text-xs font-medium text-slate-600 dark:text-zinc-300">
             Miktar * {selectedMaterial ? `(${selectedMaterial.unit} · stok: ${selectedMaterial.currentStock})` : ""}
-            <input
-              type="number"
-              min={0}
-              step="any"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value === "" ? "" : Number(e.target.value))}
+            <FormattedNumberInput
+              maxVal={1000000}
+              value={quantity || 0}
+              onChange={(n: number) => setQuantity(n || "")}
               className={`mt-1.5 ${inputCls}`}
-              placeholder="Örn: 12.5"
+              placeholder="Örn: 12,5"
               required
             />
           </label>

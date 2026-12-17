@@ -126,7 +126,7 @@ export default async function YedeklemePage() {
         <p className="font-semibold text-[var(--color-heading)]">Geri yükleme (kurtarma) — bilişimci/yönetici yapar</p>
         <p>1. Yeni, boş bir PostgreSQL veritabanı açın. Çalışan veritabanının üzerine yüklemeyin.</p>
         <p>
-          2. Yedeği açın: <span className="font-mono">pg_restore --no-owner -d &lt;yeni_veritabani&gt; &lt;yedek.dump&gt;</span>
+          2. Yedeği açın: <span className="font-mono">DATABASE_URL=&lt;yeni_veritabani&gt; npm run restore -- &lt;yedek.dump&gt;</span> (dolu veritabanına yüklemez)
         </p>
         <p>3. Belge dosyalarını yedek klasöründeki <span className="font-mono">dosyalar</span> klasöründen uygulamanın dosya klasörüne kopyalayın.</p>
         <p>4. Uygulamanın veritabanı adresini (DATABASE_URL) yeni veritabanına çevirip yeniden başlatın, kontrol edin.</p>

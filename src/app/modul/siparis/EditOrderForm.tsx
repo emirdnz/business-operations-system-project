@@ -21,6 +21,7 @@ import DealContactsPicker, { type DealContactValue } from "@/components/DealCont
 import QuickProductStockButton, { type ProductStockOption } from "./QuickProductStockButton";
 import { MATERIAL_TYPES } from "@/lib/quote-calc";
 import { clampNumberInput } from "@/lib/auto-format";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import FixedDecimalInput from "@/components/FixedDecimalInput";
 import NoteTagsInput from "@/components/NoteTagsInput";
 
@@ -346,25 +347,21 @@ export default function EditOrderForm({
                       </select>
                     </td>
                     <td className="whitespace-nowrap p-3">
-                      <input
-                        type="number"
-                        min="0.01"
-                        max={1000000}
-                        step="any"
-                        value={it.quantity || ""}
-                        onChange={(e) => { clampNumberInput(e, 1000000); updateItem(it.id, "quantity", Number(e.target.value)); }}
+                      <FormattedNumberInput
+                        placeholder="0"
+                        maxVal={1000000}
+                        value={it.quantity}
+                        onChange={(v: number) => updateItem(it.id, "quantity", v)}
                         className={inputCls}
                         required
                       />
                     </td>
                     <td className="whitespace-nowrap p-3">
-                      <input
-                        type="number"
-                        min="0"
-                        max={999999999.99}
-                        step="any"
-                        value={it.unitPrice || ""}
-                        onChange={(e) => { clampNumberInput(e, 999999999.99); updateItem(it.id, "unitPrice", Number(e.target.value)); }}
+                      <FormattedNumberInput
+                        placeholder="0"
+                        maxVal={999999999.99}
+                        value={it.unitPrice}
+                        onChange={(v: number) => updateItem(it.id, "unitPrice", v)}
                         className={inputCls}
                         required
                       />
@@ -393,7 +390,7 @@ export default function EditOrderForm({
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 whitespace-normal">
                             <label className="text-[11px] font-medium text-slate-500">
                               Parça Boyu (mm)
-                              <input type="number" step="any" min="0" max={10000} value={it.partLength || ""} onChange={(e) => { clampNumberInput(e, 10000); updateItem(it.id, "partLength", Number(e.target.value)); }} className={`mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none transition focus:border-zinc-500 dark:border-[var(--color-panel-border)] dark:bg-[var(--color-input)] dark:text-zinc-100`} placeholder="25" />
+                              <FormattedNumberInput maxVal={10000} value={it.partLength} onChange={(v: number) => updateItem(it.id, "partLength", v)} className={`mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none transition focus:border-zinc-500 dark:border-[var(--color-panel-border)] dark:bg-[var(--color-input)] dark:text-zinc-100`} placeholder="25" />
                             </label>
                             <label className="text-[11px] font-medium text-slate-500">
                               İşleme Süresi (sn)

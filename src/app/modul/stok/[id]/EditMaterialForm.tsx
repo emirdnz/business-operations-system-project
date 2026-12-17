@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import MoneyInput from "@/components/MoneyInput";
 import { useModalState } from "@/hooks/useModalState";
 import { Settings2, Trash2 } from "lucide-react";
 import { updateMaterial, softDeleteMaterial } from "../actions";
@@ -127,10 +128,10 @@ export default function EditMaterialForm({
           </label>
           <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">
             Kritik Stok Seviyesi
-            <input
+            <MoneyInput
               name="criticalLevel"
-              type="number"
-              step="any"
+              maxVal={1000000}
+              placeholder="0"
               defaultValue={material.criticalLevel}
               className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
             />
@@ -138,11 +139,9 @@ export default function EditMaterialForm({
           {(material.category === "URUN" || material.category === "YARI_MAMUL") && (
             <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">
               İşlenmiş net ağırlık (gr)
-              <input
+              <MoneyInput
                 name="netWeightGr"
-                type="number"
-                min="0"
-                step="any"
+                maxVal={100000}
                 placeholder="Bilinmiyorsa boş"
                 defaultValue={material.netWeightGr ?? ""}
                 className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"

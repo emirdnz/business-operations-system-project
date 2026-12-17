@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { Plus } from "lucide-react";
 import Modal from "@/components/Modal";
 import { MATERIAL_CATEGORY, MATERIAL_UNITS } from "@/lib/constants";
 import { createMaterial } from "./actions";
 import { MATERIAL_TYPES } from "@/lib/quote-calc";
-import { clampNumberInput } from "@/lib/auto-format";
 import { useFormDraft } from "@/hooks/useFormDraft";
 import { draftBody } from "@/lib/form-draft-kinds";
 import { FormDraftBanner, FormDraftHint } from "@/components/FormDraftBanner";
@@ -179,7 +179,8 @@ export default function NewMaterialForm({ parties = [] }: { parties?: CariPartyO
         {(category === "HAMMADDE" || category === "YARI_MAMUL") && (
           <label className="sm:col-span-2 text-xs font-medium text-slate-500">
             Çubuk Boyu (mm) — Opsiyonel
-            <input name="barLengthMm" type="number" min="0" max={20000} step="1" placeholder="Örn: 3000" value={v.barLengthMm} onFocus={(e) => e.target.select()} onChange={(e) => { clampNumberInput(e, 20000); set("barLengthMm", e.target.value); }} className={`mt-1 ${inputCls}`} />
+            <FormattedNumberInput maxVal={20000} placeholder="Örn: 3.000" value={Number(v.barLengthMm) || 0} onChange={(n: number) => set("barLengthMm", n ? String(n) : "")} className={`mt-1 ${inputCls}`} />
+            <input type="hidden" name="barLengthMm" value={v.barLengthMm} />
             <span className="mt-1 block text-[10px] text-slate-400">
               Tedarikçiden gelen tek çubuğun boyu. MRP&apos;de &quot;kaç boy gerekiyor&quot;
               hesabında kullanılır. Boş bırakılırsa Maliyet Ayarları&apos;ndaki varsayılan
@@ -191,7 +192,8 @@ export default function NewMaterialForm({ parties = [] }: { parties?: CariPartyO
         {(category === "URUN" || category === "YARI_MAMUL") && (
           <label className="sm:col-span-2 text-xs font-medium text-slate-500">
             İşlenmiş Net Ağırlık (gr) — Opsiyonel
-            <input name="netWeightGr" type="number" min="0" max={100000} step="any" placeholder="Örn: 42,5" value={v.netWeightGr} onFocus={(e) => e.target.select()} onChange={(e) => { clampNumberInput(e, 100000); set("netWeightGr", e.target.value); }} className={`mt-1 ${inputCls}`} />
+            <FormattedNumberInput maxVal={100000} placeholder="Örn: 42,5" value={Number(v.netWeightGr) || 0} onChange={(n: number) => set("netWeightGr", n ? String(n) : "")} className={`mt-1 ${inputCls}`} />
+            <input type="hidden" name="netWeightGr" value={v.netWeightGr} />
             <span className="mt-1 block text-[10px] text-slate-400">
               Bitmiş parçanın ağırlığı (teknik resimden ya da üretimde tartarak). Teklifte bu ürün
               seçilince net ağırlık buradan dolar; pirinçte talaş iadesi bununla hesaplanır.
@@ -256,11 +258,13 @@ export default function NewMaterialForm({ parties = [] }: { parties?: CariPartyO
 
         <label className="text-xs font-medium text-slate-500">
           Başlangıç Stok
-          <input name="currentStock" type="number" min="0" max={1000000} step="any" value={v.currentStock} onFocus={(e) => e.target.select()} onChange={(e) => { clampNumberInput(e, 1000000); set("currentStock", e.target.value); }} className={`mt-1 ${inputCls}`} />
+          <FormattedNumberInput maxVal={1000000} placeholder="0" value={Number(v.currentStock) || 0} onChange={(n: number) => set("currentStock", n ? String(n) : "")} className={`mt-1 ${inputCls}`} />
+            <input type="hidden" name="currentStock" value={v.currentStock} />
         </label>
         <label className="text-xs font-medium text-slate-500">
           Kritik Seviye
-          <input name="criticalLevel" type="number" min="0" max={1000000} step="any" value={v.criticalLevel} onFocus={(e) => e.target.select()} onChange={(e) => { clampNumberInput(e, 1000000); set("criticalLevel", e.target.value); }} className={`mt-1 ${inputCls}`} />
+          <FormattedNumberInput maxVal={1000000} placeholder="0" value={Number(v.criticalLevel) || 0} onChange={(n: number) => set("criticalLevel", n ? String(n) : "")} className={`mt-1 ${inputCls}`} />
+            <input type="hidden" name="criticalLevel" value={v.criticalLevel} />
         </label>
 
         {error && (

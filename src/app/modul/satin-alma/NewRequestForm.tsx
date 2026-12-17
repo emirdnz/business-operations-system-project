@@ -1,6 +1,7 @@
 "use client";
 
 import MoneyInput from "@/components/MoneyInput";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { useState, useTransition, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Plus, ShoppingCart, X } from "lucide-react";
@@ -193,7 +194,8 @@ export default function NewRequestForm({
 
                 <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">
                   Miktar *
-                  <input name="qty" type="number" step="any" min="0" required value={v.qty} onChange={(e) => set("qty", e.target.value)} placeholder="örn. 10" className={`mt-1.5 ${inputCls}`} />
+                  <FormattedNumberInput required maxVal={1000000} placeholder="örn. 10" value={Number(v.qty) || 0} onChange={(n: number) => set("qty", n ? String(n) : "")} className={`mt-1.5 ${inputCls}`} />
+            <input type="hidden" name="qty" value={v.qty} />
                 </label>
 
                 <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">

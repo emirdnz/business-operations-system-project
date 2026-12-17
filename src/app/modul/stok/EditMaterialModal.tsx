@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useEffect, useId, useCallback } from "react";
+import MoneyInput from "@/components/MoneyInput";
 import { useModalState } from "@/hooks/useModalState";
 import { Edit2 } from "lucide-react";
 import Modal from "@/components/Modal";
@@ -111,13 +112,10 @@ export default function EditMaterialModal({ material, parties = [] }: { material
           {(category === "HAMMADDE" || category === "YARI_MAMUL") && (
             <label className="sm:col-span-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
               Çubuk Boyu (mm) — Opsiyonel
-              <input
+              <MoneyInput
                 name="barLengthMm"
-                type="number"
-                min="0"
-                max={20000}
-                step="1"
-                placeholder="Örn: 3000"
+                maxVal={20000}
+                placeholder="Örn: 3.000"
                 defaultValue={material.barLengthMm ?? ""}
                 className={`mt-1 ${inputCls}`}
               />
@@ -131,12 +129,9 @@ export default function EditMaterialModal({ material, parties = [] }: { material
           {(category === "URUN" || category === "YARI_MAMUL") && (
             <label className="sm:col-span-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
               İşlenmiş Net Ağırlık (gr) — Opsiyonel
-              <input
+              <MoneyInput
                 name="netWeightGr"
-                type="number"
-                min="0"
-                max={100000}
-                step="any"
+                maxVal={100000}
                 placeholder="Örn: 42,5"
                 defaultValue={material.netWeightGr ?? ""}
                 className={`mt-1 ${inputCls}`}
@@ -150,7 +145,7 @@ export default function EditMaterialModal({ material, parties = [] }: { material
 
           <label className="text-xs font-medium text-slate-500 dark:text-zinc-400">
             Kritik Seviye
-            <input name="criticalLevel" type="number" min="0" step="any" defaultValue={material.criticalLevel} className={`mt-1 ${inputCls}`} />
+            <MoneyInput name="criticalLevel" maxVal={1000000} placeholder="0" defaultValue={material.criticalLevel} className={`mt-1 ${inputCls}`} />
           </label>
 
         </form>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
+import MoneyInput from "@/components/MoneyInput";
 import {
   Truck,
   Package,
@@ -447,20 +449,12 @@ function DeliveryNoteModal({ row }: { row: PendingDeliveryRow }) {
                   <div className="w-full shrink-0 sm:w-36">
                     <label className={labelCls}>Sevk miktarı</label>
                     <div className="relative">
-                      <input
-                        type="number"
-                        min={0}
-                        max={item.shippable}
-                        step="any"
+                      <FormattedNumberInput
+                        maxVal={item.shippable}
+                        placeholder="0"
                         value={qtyMap[item.id] ?? 0}
-                        onChange={(e) =>
-                          setQtyMap((m) => ({
-                            ...m,
-                            [item.id]: Math.min(
-                              item.shippable,
-                              Math.max(0, Number(e.target.value) || 0),
-                            ),
-                          }))
+                        onChange={(n: number) =>
+                          setQtyMap((m) => ({ ...m, [item.id]: Math.min(item.shippable, n) }))
                         }
                         className={`${inputCls} pr-12 text-right font-semibold tabular-nums`}
                       />
@@ -546,14 +540,10 @@ function DeliveryNoteModal({ row }: { row: PendingDeliveryRow }) {
             {EXPENSE_FIELDS.map((f) => (
               <label key={f.key} className={labelCls}>
                 {f.label}
-                <input
+                <MoneyInput
                   name={f.key}
-                  type="number"
-                  min="0"
-                  step="0.01"
                   defaultValue={row.expenseSuggestion[f.key] || ""}
                   placeholder="0"
-                  onFocus={(e) => e.target.select()}
                   className={`${inputCls} text-right tabular-nums`}
                 />
               </label>

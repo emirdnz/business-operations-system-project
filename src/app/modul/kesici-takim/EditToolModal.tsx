@@ -7,6 +7,7 @@ import { updateTool, softDeleteTool } from "./actions";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/ToastProvider";
 import { ERP_FIELD } from "@/lib/ui-classes";
+import MoneyInput from "@/components/MoneyInput";
 
 export default function EditToolModal({
   material,
@@ -119,11 +120,11 @@ export default function EditToolModal({
           </label>
           <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">
             Kritik Stok Seviyesi
-            <input
+            <MoneyInput
               name="criticalLevel"
-              type="number"
-              step="any"
               defaultValue={material.criticalLevel}
+              maxVal={1000000}
+              placeholder="0"
               className={`mt-1 ${ERP_FIELD}`}
             />
           </label>

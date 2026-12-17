@@ -107,7 +107,7 @@ export default function EditRequestModal({
 
                 <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">
                   Miktar *
-                  <input name="qty" defaultValue={request.qty} type="number" step="any" min="0" required className={`mt-1.5 ${inputCls}`} />
+                  <MoneyInput name="qty" defaultValue={request.qty} maxVal={1000000} required className={`mt-1.5 ${inputCls}`} />
                 </label>
 
                 <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">

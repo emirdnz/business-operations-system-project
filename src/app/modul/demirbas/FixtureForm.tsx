@@ -112,7 +112,7 @@ export default function FixtureForm({ isOpen, onClose, fixture, defaultCategory 
         <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
           Miktar
           <div className="flex gap-2">
-            <input name="quantity" type="number" step="0.01" defaultValue={fixture?.quantity ?? "1"} className={inputCls} />
+            <MoneyInput name="quantity" defaultValue={fixture?.quantity ?? 1} maxVal={1000000} className={inputCls} />
             <input name="unit" placeholder="Birim (Adet)" defaultValue={fixture?.unit ?? "adet"} className={inputCls} />
           </div>
         </label>

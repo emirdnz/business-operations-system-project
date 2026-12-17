@@ -8,7 +8,7 @@ import { FormHint } from "@/components/FormHint";
 import { createMultipleBoms } from "./actions";
 import Link from "next/link";
 import { ERP_FIELD, ERP_FIELD_SM, ERP_BTN_SECONDARY } from "@/lib/ui-classes";
-import NumInput from "@/components/NumInput";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { barPlan, barPlanSteps } from "@/lib/cost-settings-shared";
 
 type MaterialOption = {
@@ -365,11 +365,11 @@ export default function NewBomForm({
                       </label>
                       <label className="sm:col-span-4 text-xs font-medium text-slate-500 dark:text-zinc-400">
                         Üretilecek miktar
-                        <input
+                        <FormattedNumberInput
+                          placeholder="0"
                           value={bom.outputQty}
-                          onChange={(e) => updateBom(bomIndex, { outputQty: Number(e.target.value) })}
-                          type="number"
-                          min={1}
+                          onChange={(n: number) => updateBom(bomIndex, { outputQty: n })}
+                          maxVal={1000000}
                           className={`mt-1.5 ${inputCls}`}
                         />
                       </label>
@@ -427,13 +427,11 @@ export default function NewBomForm({
 
                                 <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                                   Miktar ({unitOf(r.materialId)})
-                                  <NumInput placeholder="0"
-                                    type="number"
-                                    min={0.01}
-                                    step="any"
+                                  <FormattedNumberInput placeholder="0"
                                     value={r.quantityPer}
-                                    onChange={(e) =>
-                                      updateRow(bomIndex, i, { quantityPer: Number(e.target.value) })
+                                    maxVal={1000000}
+                                    onChange={(n: number) =>
+                                      updateRow(bomIndex, i, { quantityPer: n })
                                     }
                                     className={`mt-1 ${numCls} w-full`}
                                   />
@@ -499,13 +497,13 @@ export default function NewBomForm({
                                     ).map(([key, label]) => (
                                       <label key={key} className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
                                         {label}
-                                        <NumInput placeholder="0"
-                                          type="number"
+                                        <FormattedNumberInput placeholder="0"
                                           value={calcState[key]}
-                                          onChange={(e) =>
+                                          maxVal={100000}
+                                          onChange={(n: number) =>
                                             setCalcState((s) => ({
                                               ...s,
-                                              [key]: Number(e.target.value),
+                                              [key]: n,
                                             }))
                                           }
                                           className={`${numCls} mt-1 w-full`}

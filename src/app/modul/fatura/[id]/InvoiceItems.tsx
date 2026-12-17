@@ -154,7 +154,7 @@ export default function InvoiceItems({
             <input name="description" required placeholder="İş Tanımı (Örn: M8 Cıvata)" className={inputCls} />
           </div>
           <div className="w-24">
-            <input name="quantity" type="number" required min="0.01" step="any" placeholder="Adet" className={inputCls} />
+            <MoneyInput name="quantity" required maxVal={1000000} placeholder="Adet" className={inputCls} />
           </div>
           <div className="w-24">
             <input name="unit" defaultValue="adet" placeholder="Birim" className={inputCls} />

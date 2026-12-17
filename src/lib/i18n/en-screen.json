@@ -2803,7 +2803,7 @@
   "ör. 19,875": "e.g. 19,875",
   "ör. 2,66": "e.g. 2.66",
   "ör. 20": "e.g. 20",
-  "Örn: 12.5": "E.g. 12.5",
+  "Örn: 12,5": "E.g. 12,5",
   "Örn: 150": "E.g. 150",
   "Örn: 2 toleransında kalması önemli...": "E.g. It is important to stay within the 2 tolerance...",
   "Örn: 20": "E.g. 20",
@@ -2811,7 +2811,7 @@
   "Örn: 2024 veya 90-98": "E.g. 2024 or 90-98",
   "Örn: 25": "E.g. 25",
   "Örn: 30": "E.g. 30",
-  "Örn: 3000": "E.g. 3000",
+  "Örn: 3.000": "E.g. 3.000",
   "Örn: 42,5": "E.g. 42,5",
   "Örn: 45": "E.g. 45",
   "Örn: Ahmet Yılmaz": "E.g. Ahmet Yılmaz",
@@ -4344,7 +4344,8 @@
   "Diğer Genel Yönetim Giderleri": "Other Administrative Expenses",
   "Gündüz Vardiyası": "Day Shift",
   "BOM yok": "No BOM",
-  "Kalite ✓": "Quality ✓"
+  "Kalite ✓": "Quality ✓",
+  "(dolu veritabanına yüklemez)": "(it does not load into a database that has data)"
  },
  "patterns": {
   "- Alıcı: {0}": "- Buyer: {0}",

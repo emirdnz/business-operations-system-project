@@ -14,4 +14,4 @@ Please do not open a public issue for a security problem. Use **Security › Rep
 
 ## Known limits
 
-`exceljs`, used for Excel import and export, depends on older packages that `npm audit` reports. There is no compatible fixed version yet. Only let trusted users import Excel files.
+`exceljs`, used for Excel import and export, still depends on an old `glob` through `archiver`. `npm audit` reports it as moderate. Excel export does not use that part of `glob`, and no compatible fixed version exists yet. The other packages `npm audit` reported (`effect`, `deepmerge-ts`, `uuid`, `unzipper`) are pinned to fixed versions in `overrides` in `package.json`. Only let trusted users import Excel files.

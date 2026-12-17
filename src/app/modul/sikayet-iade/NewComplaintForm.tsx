@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import MoneyInput from "@/components/MoneyInput";
 import { useModalState } from "@/hooks/useModalState";
 import { Plus, Building2, PackageOpen, FileText, CheckCircle, ClipboardList } from "lucide-react";
 import Modal from "@/components/Modal";
@@ -112,10 +113,9 @@ export default function NewComplaintForm({
                 <PackageOpen className="h-4 w-4 text-sky-500" />
                 Hatalı Parça Miktarı <span className="text-rose-500">*</span>
               </label>
-              <input
+              <MoneyInput
                 name="quantity"
-                type="number"
-                min="1"
+                maxVal={1000000}
                 required
                 placeholder="Örn: 150"
                 className={ERP_FIELD}

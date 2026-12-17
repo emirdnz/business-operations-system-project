@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import Modal from "@/components/Modal";
 import { MATERIAL_UNITS } from "@/lib/constants";
 import { createTool } from "./actions";
+import MoneyInput from "@/components/MoneyInput";
 
 export default function NewToolForm() {
   const { open, openModal, isDirty, formProps, requestClose, closeAfterSave, modalProps } = useModalState();
@@ -58,11 +59,11 @@ export default function NewToolForm() {
         </label>
         <label className="text-xs font-medium text-slate-500">
           Mevcut Stok
-          <input name="currentStock" type="number" min="0" step="any" defaultValue="0" className={`mt-1 ${inputCls}`} />
+          <MoneyInput name="currentStock" maxVal={1000000} placeholder="0" className={`mt-1 ${inputCls}`} />
         </label>
         <label className="text-xs font-medium text-slate-500">
           Kritik Seviye
-          <input name="criticalLevel" type="number" min="0" step="any" defaultValue="0" className={`mt-1 ${inputCls}`} />
+          <MoneyInput name="criticalLevel" maxVal={1000000} placeholder="0" className={`mt-1 ${inputCls}`} />
         </label>
         <label className="sm:col-span-2 text-xs font-medium text-slate-500">
           Not

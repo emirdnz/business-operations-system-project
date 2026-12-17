@@ -12,6 +12,9 @@ export default function MoneyInput({
   maxVal = 999999999.99,
   ariaLabel,
   onValueChange,
+  id,
+  disabled,
+  readOnly,
 }: {
   name: string;
   defaultValue?: number | string | null;
@@ -21,6 +24,9 @@ export default function MoneyInput({
   maxVal?: number;
   ariaLabel?: string;
   onValueChange?: (n: number) => void;
+  id?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
 }) {
   const initial = Number(defaultValue) || 0;
   const [value, setValue] = useState<number>(initial);
@@ -47,6 +53,9 @@ export default function MoneyInput({
         placeholder={placeholder}
         required={required}
         aria-label={ariaLabel}
+        id={id}
+        disabled={disabled}
+        readOnly={readOnly}
       />
       <input ref={hiddenRef} type="hidden" name={name} value={value ? String(value) : ""} />
     </>

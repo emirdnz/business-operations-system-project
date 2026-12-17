@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Calculator, Link2 } from "lucide-react";
 import PurchaseRequestButton from "./PurchaseRequestButton";
-import NumInput from "@/components/NumInput";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { barPlan, barPlanSteps } from "@/lib/cost-settings-shared";
 
 export type BomData = {
@@ -72,7 +72,7 @@ export default function MrpCalculator({
             </label>
             <label className="text-xs font-medium text-slate-500 dark:text-zinc-400">
               Üretilecek Adet
-              <NumInput placeholder="0" type="number" min="0" value={target} onChange={(e) => setTarget(Number(e.target.value))} className={`mt-1 block w-32 ${inputCls}`} />
+              <FormattedNumberInput placeholder="0" value={target} onChange={(n: number) => setTarget(n)} maxVal={1000000} className={`mt-1 block w-32 ${inputCls}`} />
             </label>
             {bom?.orderNo && (
               <div className="flex items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-2 text-xs font-medium text-sky-700 dark:bg-sky-500/10 dark:text-sky-400">

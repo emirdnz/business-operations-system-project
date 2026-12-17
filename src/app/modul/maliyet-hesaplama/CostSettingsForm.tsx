@@ -5,6 +5,7 @@ import { Save, Percent, Coins, Factory, Clock, Layers } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { saveCostCalculationSettings } from "./actions";
 import NumInput from "@/components/NumInput";
+import MoneyInput from "@/components/MoneyInput";
 
 type FormDefaults = Awaited<ReturnType<typeof import("./actions").getCostSettingsFormDefaults>>;
 
@@ -171,14 +172,11 @@ export default function CostSettingsForm({
         </label>
         <label className={`${labelCls} col-span-1 sm:col-span-2`}>
           Varsayılan Çubuk Boyu — mm
-          <NumInput placeholder="0"
+          <MoneyInput placeholder="0"
             name="defaultBarLengthMm"
-            type="number"
-            min="1"
-            max="20000"
-            step="1"
-            value={form.defaultBarLengthMm}
-            onChange={(e) => setField("defaultBarLengthMm", Number(e.target.value))}
+            maxVal={20000}
+            defaultValue={form.defaultBarLengthMm}
+            onValueChange={(n) => setField("defaultBarLengthMm", n)}
             className={inputCls}
             readOnly={!canEdit}
             disabled={!canEdit}
@@ -191,14 +189,11 @@ export default function CostSettingsForm({
         </label>
         <label className={`${labelCls} col-span-1 sm:col-span-2`}>
           Fener Payı — mm
-          <NumInput placeholder="0"
+          <MoneyInput placeholder="0"
             name="barSafetyMarginMm"
-            type="number"
-            min="0"
-            max="5000"
-            step="1"
-            value={form.barSafetyMarginMm}
-            onChange={(e) => setField("barSafetyMarginMm", Number(e.target.value))}
+            maxVal={5000}
+            defaultValue={form.barSafetyMarginMm}
+            onValueChange={(n) => setField("barSafetyMarginMm", n)}
             className={inputCls}
             readOnly={!canEdit}
             disabled={!canEdit}
@@ -227,14 +222,11 @@ export default function CostSettingsForm({
         </label>
         <label className={labelCls}>
           Varsayılan Talaş İade Fiyatı (TL/KG)
-          <NumInput placeholder="0"
+          <MoneyInput placeholder="0"
             name="defaultScrapKgPrice"
-            type="number"
-            min="0"
-            max="999999999.99"
-            step="any"
-            value={form.defaultScrapKgPrice}
-            onChange={(e) => setField("defaultScrapKgPrice", Number(e.target.value))}
+            maxVal={999999999.99}
+            defaultValue={form.defaultScrapKgPrice}
+            onValueChange={(n) => setField("defaultScrapKgPrice", n)}
             className={inputCls}
             readOnly={!canEdit}
             disabled={!canEdit}
@@ -242,14 +234,11 @@ export default function CostSettingsForm({
         </label>
         <label className={labelCls}>
           Varsayılan Birim Kaplama Maliyeti (TL)
-          <NumInput placeholder="0"
+          <MoneyInput placeholder="0"
             name="defaultPlatingCost"
-            type="number"
-            min="0"
-            max="999999999.99"
-            step="any"
-            value={form.defaultPlatingCost}
-            onChange={(e) => setField("defaultPlatingCost", Number(e.target.value))}
+            maxVal={999999999.99}
+            defaultValue={form.defaultPlatingCost}
+            onValueChange={(n) => setField("defaultPlatingCost", n)}
             className={inputCls}
             readOnly={!canEdit}
             disabled={!canEdit}
@@ -278,14 +267,11 @@ export default function CostSettingsForm({
         </label>
         <label className={labelCls}>
           Günlük Makine Maliyeti — Standart (TL)
-          <NumInput placeholder="0"
+          <MoneyInput placeholder="0"
             name="dailyMachineCostStandard"
-            type="number"
-            min="0"
-            max="999999999.99"
-            step="any"
-            value={form.dailyMachineCostStandard}
-            onChange={(e) => setField("dailyMachineCostStandard", Number(e.target.value))}
+            maxVal={999999999.99}
+            defaultValue={form.dailyMachineCostStandard}
+            onValueChange={(n) => setField("dailyMachineCostStandard", n)}
             className={inputCls}
             readOnly={!canEdit}
             disabled={!canEdit}
@@ -293,14 +279,11 @@ export default function CostSettingsForm({
         </label>
         <label className={labelCls}>
           Günlük Makine Maliyeti — Paslanmaz (TL)
-          <NumInput placeholder="0"
+          <MoneyInput placeholder="0"
             name="dailyMachineCostStainless"
-            type="number"
-            min="0"
-            max="999999999.99"
-            step="any"
-            value={form.dailyMachineCostStainless}
-            onChange={(e) => setField("dailyMachineCostStainless", Number(e.target.value))}
+            maxVal={999999999.99}
+            defaultValue={form.dailyMachineCostStainless}
+            onValueChange={(n) => setField("dailyMachineCostStainless", n)}
             className={inputCls}
             readOnly={!canEdit}
             disabled={!canEdit}

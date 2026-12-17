@@ -114,7 +114,7 @@ All settings are explained in [.env.example](.env.example).
 
 Free services go to sleep when nobody uses them, so the first page can take about a minute.
 
-**Backups.** `npm run backup` saves the database to `storage/backups`. It needs the PostgreSQL client tools (`pg_dump`). Keep a copy on another machine.
+**Backups.** `npm run backup` saves the database to `storage/backups`. It needs the PostgreSQL client tools (`pg_dump`). Keep a copy on another machine. To restore, create a new, empty database and run `DATABASE_URL="<new database>" npm run restore -- <backup.dump>`. It also opens backups taken from Neon, which a plain `pg_restore` cannot load into ordinary PostgreSQL, and it refuses a database that already has tables.
 
 ## Built with
 

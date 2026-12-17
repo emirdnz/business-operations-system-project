@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import MoneyInput from "@/components/MoneyInput";
 import Link from "next/link";
 import { UploadCloud, CheckCircle2 } from "lucide-react";
 import { createLead } from "./actions";
@@ -109,7 +110,7 @@ export default function UploadModelPage() {
               </label>
               <label className="text-sm font-medium text-slate-600">
                 Tahmini Adet
-                <input name="quantity" type="number" min="0" className={`mt-1 ${inputCls}`} />
+                <MoneyInput name="quantity" maxVal={1000000} placeholder="0" className={`mt-1 ${inputCls}`} />
               </label>
 
               {error && (

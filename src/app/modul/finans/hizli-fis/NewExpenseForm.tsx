@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,6 +11,9 @@ import {
 import { EXPENSE_PAYMENT_METHOD, EXPENSE_RECEIPT_TYPE, EXPENSE_REIMBURSEMENT_STATUS, CURRENCIES } from "@/lib/constants";
 import { createQuickExpense, updateQuickExpense } from "./actions";
 import { calcExpenseTax } from "@/lib/expense-tax";
+
+/** Money: thousands separator, two decimals (30.000,00). */
+const iki = (n: number) => new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
 const ClientSchema = z.object({
   categoryId: z.string().min(1, "Kategori seçiniz"),
@@ -351,15 +355,15 @@ export default function NewExpenseForm({ categories, employees, expenseToEdit, t
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                     <div>
                       <label className={labelCls} htmlFor="subTotal">KDV'siz Matrah (₺) *</label>
-                      <input
+                      <FormattedNumberInput
                         id="subTotal"
-                        type="number"
-                        min="0"
-                        step="0.01"
+                        maxVal={999999999.99}
                         className={fieldCls}
                         placeholder="0,00"
-                        {...register("subTotal")}
+                        value={Number(watchedSubTotal) || 0}
+                        onChange={(n: number) => setValue("subTotal", n ? String(n) : "", { shouldValidate: true })}
                       />
+                      <input type="hidden" {...register("subTotal")} />
                       {errors.subTotal && <p className={errorCls}>{errors.subTotal.message}</p>}
                     </div>
                     <div>
@@ -386,19 +390,19 @@ export default function NewExpenseForm({ categories, employees, expenseToEdit, t
                     <div className="mt-3 flex flex-wrap gap-3 rounded-xl bg-white dark:bg-[#1c1c20] p-3 border border-slate-100 dark:border-zinc-700">
                       <div className="text-center">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Matrah</p>
-                        <p className="text-sm font-bold text-slate-800 dark:text-zinc-100">{subTotalNum.toFixed(2)} ₺</p>
+                        <p className="text-sm font-bold text-slate-800 dark:text-zinc-100">{iki(subTotalNum)} ₺</p>
                       </div>
                       <div className="text-center">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                           KDV {watchedIsOfficial ? `(${taxRateNum}%)` : "(indirilemez)"}
                         </p>
                         <p className={`text-sm font-bold ${watchedIsOfficial ? "text-amber-600 dark:text-amber-400" : "text-slate-400 dark:text-zinc-500"}`}>
-                          {taxAmount.toFixed(2)} ₺
+                          {iki(taxAmount)} ₺
                         </p>
                       </div>
                       <div className="text-center">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Toplam</p>
-                        <p className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">{totalAmount.toFixed(2)} ₺</p>
+                        <p className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">{iki(totalAmount)} ₺</p>
                       </div>
                     </div>
                   )}

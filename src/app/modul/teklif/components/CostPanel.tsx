@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 import { Ship, Package } from "lucide-react";
 import { fmtQuoteMoney } from "@/lib/quote-calc";
 import { type CostCalculationParams } from "@/lib/cost-settings-shared";
@@ -191,16 +192,11 @@ export default function CostPanel({
                   <label key={f.key} className="flex items-center justify-between gap-3">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{f.label}</span>
                     <span className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={expenses[f.key] || ""}
+                      <FormattedNumberInput
+                        maxVal={999999999.99}
+                        value={expenses[f.key] || 0}
                         placeholder="0"
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) =>
-                          onExpenseChange({ [f.key]: Math.max(0, Number(e.target.value) || 0) })
-                        }
+                        onChange={(n: number) => onExpenseChange({ [f.key]: n })}
                         className={`${ERP_FIELD} w-32 px-2 py-1.5 text-right text-xs tabular-nums`}
                       />
                       <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">TL</span>

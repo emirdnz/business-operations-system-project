@@ -5,7 +5,7 @@ import { X, Plus, Trash2, Layers } from "lucide-react";
 import { updateBom } from "./actions";
 import { useToast } from "@/components/ToastProvider";
 import { ERP_FIELD } from "@/lib/ui-classes";
-import NumInput from "@/components/NumInput";
+import FormattedNumberInput from "@/app/modul/teklif/components/FormattedNumberInput";
 
 type ComponentData = {
   id?: string;
@@ -100,7 +100,7 @@ export default function EditBomModal({
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-zinc-300">Üretim Miktarı</label>
               <div className="flex items-center gap-2">
-                <NumInput placeholder="0" type="number" step="0.01" value={outputQty} onChange={e => setOutputQty(Number(e.target.value))} className={inputCls} />
+                <FormattedNumberInput placeholder="0" value={outputQty} onChange={(n: number) => setOutputQty(n)} maxVal={1000000} className={inputCls} />
                 <span className="text-sm text-slate-500">adet</span>
               </div>
             </div>
@@ -138,13 +138,12 @@ export default function EditBomModal({
                   </select>
                   
                   <div className="flex w-32 items-center gap-2">
-                    <NumInput placeholder="0"
-                      type="number"
-                      step="0.0001"
+                    <FormattedNumberInput placeholder="0"
                       value={row.quantityPer}
-                      onChange={e => {
+                      maxVal={1000000}
+                      onChange={(n: number) => {
                         const newRows = [...rows];
-                        newRows[idx].quantityPer = Number(e.target.value);
+                        newRows[idx].quantityPer = n;
                         setRows(newRows);
                       }}
                       className={inputCls}

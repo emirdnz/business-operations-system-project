@@ -9,7 +9,6 @@ import { createMovement } from "./actions";
 import Modal from "@/components/Modal";
 import SearchableCariSelect from "@/components/SearchableCariSelect";
 import type { CariPartyOption } from "@/lib/quote-party";
-import { clampNumberInput } from "@/lib/auto-format";
 
 type MaterialOption = { id: string; code: string; name: string; unit: string };
 type OrderOption = { id: string; orderNo: string; customerId: string | null; customerName: string | null };
@@ -87,7 +86,7 @@ export default function MovementForm({
               </label>
               <label className="text-xs font-medium text-slate-500">
                 Miktar *
-                <input name="quantity" type="number" min="0.01" max={1000000} step="any" required onChange={(e) => clampNumberInput(e, 1000000)} className={`mt-1 ${inputCls}`} />
+                <MoneyInput name="quantity" maxVal={1000000} required className={`mt-1 ${inputCls}`} />
               </label>
               <label className="text-xs font-medium text-slate-500">
                 Lot / Seri No

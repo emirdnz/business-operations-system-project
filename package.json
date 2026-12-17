@@ -12,6 +12,7 @@
     "setup": "node scripts/setup.mjs",
     "demo:data": "tsx scripts/demo-data.ts",
     "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts",
     "db:migrate": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "smoke:modules": "node scripts/smoke-modules.mjs"
@@ -58,5 +59,11 @@
     "core-js@3.49.0": true
   },
   "description": "Open-source ERP for small manufacturers: quotes, orders, production, stock, quality, finance and accounting.",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "effect": "^3.22.6",
+    "deepmerge-ts": "^8.0.2",
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.5"
+  }
 }
